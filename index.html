@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>bigT Stream</title>
+    <!-- Import Bebas Neue for Netflix-like Logo -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- NETFLIX-STYLE CSS --- */
+        :root {
+            --bg-color: #141414;
+            --card-bg: #181818;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --netflix-red: #e50914;
+            --header-overlay: linear-gradient(to bottom, rgba(0,0,0,0.7) 10%, rgba(0,0,0,0) 100%);
+            --hero-overlay: linear-gradient(to top, #141414 10%, transparent 100%);
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            align-items: center;
+            padding: 15px 4%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, transparent 100%);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: background-color 0.3s;
+        }
+
+        .logo {
+            color: var(--netflix-red);
+            font-family: 'Bebas Neue', cursive; /* Netflix-like font */
+            font-size: 3rem; /* Bigger size */
+            margin-right: 40px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            line-height: 1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            color: var(--text-primary);
+            align-items: center;
+        }
+
+        .status {
+            margin-left: auto;
+            margin-right: 8%; 
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            height: 85vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #141414 0%, rgba(20,20,20,0.6) 40%, transparent 100%);
+        }
+
+        .hero-bottom-fade {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(180deg, transparent, #141414);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            padding-left: 4%;
+            max-width: 650px;
+            /* Added bottom padding to ensure content isn't flush with the bottom */
+            padding-bottom: 60px; 
+            padding-top: 80px;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            background-color: rgba(51,51,51, 0.6);
+            border-left: 3px solid var(--netflix-red);
+            padding: 5px 12px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 800;
+            margin: 0 0 20px 0;
+            line-height: 1;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+        }
+
+        .hero-desc {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            color: #fff;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
+            line-height: 1.4;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 4px;
+            padding: 12px 35px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+
+        .btn-play {
+            background-color: white;
+            color: black;
+        }
+
+        .btn-play:hover {
+            background-color: rgba(255,255,255,0.75);
+        }
+
+        .btn-info {
+            background-color: rgba(109, 109, 110, 0.7);
+            color: white;
+        }
+
+        .btn-info:hover {
+            background-color: rgba(109, 109, 110, 0.4);
+        }
+
+        /* Categories & Rows */
+        .category-section {
+            padding: 0 0 40px 4%;
+            position: relative;
+            z-index: 20;
+        }
+        
+        /* Adjusted margin to prevent overlap. changed from -80px to -30px */
+        .category-section:first-of-type {
+            margin-top: -30px; 
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #e5e5e5;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Horizontal Scroll Container */
+        .row-container {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding-bottom: 20px; /* Hide scrollbar visual */
+            scroll-behavior: smooth;
+        }
+
+        /* Hide Scrollbar */
+        .row-container::-webkit-scrollbar {
+            display: none;
+        }
+        .row-container {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .card {
+            min-width: 280px; /* Fixed width for horizontal scroll */
+            height: 157px;    /* 16:9 aspect ratio approx */
+            background-color: var(--card-bg);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .card:hover {
+            transform: scale(1.1);
+            z-index: 50;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.7);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background-color: var(--netflix-red);
+            color: white;
+            padding: 2px 6px;
+            font-size: 9px;
+            font-weight: bold;
+            border-radius: 2px;
+            text-transform: uppercase;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .card-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.95), transparent);
+            padding: 30px 10px 10px 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .card:hover .card-content {
+            opacity: 1;
+        }
+
+        .card-title {
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-meta {
+            font-size: 0.7rem;
+            color: #ddd;
+        }
+
+        /* Toast Notification */
+        #toast {
+            visibility: hidden;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 4px;
+            padding: 16px;
+            position: fixed;
+            z-index: 2000;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            border-left: 5px solid var(--netflix-red);
+        }
+
+        #toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 3.5s;
+        }
+
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem; }
+            .hero { height: 60vh; }
+            .section-title { font-size: 1.1rem; }
+            .card { min-width: 160px; height: 90px; }
+            .logo { font-size: 2rem; margin-right: 20px; }
+            .hero-content { padding-bottom: 20px; }
+            .category-section:first-of-type { margin-top: 0px; } /* No overlap on mobile */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar" id="navbar">
+        <div class="logo">bigT Stream</div>
+        <div class="nav-links">
+            <span>Home</span>
+            <span>Live</span>
+            <span>Sports</span>
+        </div>
+        <div class="status" id="last-update">Updating...</div>
+    </div>
+
+    <!-- Dynamic Hero Section -->
+    <div id="hero-container">
+        <!-- Hero injected via JS -->
+    </div>
+
+    <!-- Content Container -->
+    <div id="main-content">
+        <!-- Category Rows injected via JS -->
+    </div>
+    
+    <!-- Toast -->
+    <div id="toast"></div>
+
+    <script>
+        const DATA_URL = "https://raw.githubusercontent.com/abid58b/SonyLivPlayList/refs/heads/main/sonyliv.json";
+        
+        // --- DOM Elements ---
+        const heroContainer = document.getElementById('hero-container');
+        const mainContent = document.getElementById('main-content');
+        const statusEl = document.getElementById('last-update');
+        const navbar = document.getElementById('navbar');
+        const toast = document.getElementById('toast');
+
+        // --- Navbar Scroll Effect ---
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.style.backgroundColor = '#141414';
+            } else {
+                navbar.style.backgroundColor = 'transparent';
+            }
+        });
+
+        // --- Helper Functions ---
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.className = "show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 4000);
+        }
+
+        async function copyAndNotify(url) {
+            if (!url) {
+                showToast("Stream not available yet.");
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(url);
+                showToast("URL Copied! Paste into VLC Network Stream.");
+                
+                // Optional: Try to trigger a protocol handler if user has one set up (rare but possible)
+                // window.location.href = `vlc://${url}`; 
+            } catch (err) {
+                // Fallback for some browsers
+                const textArea = document.createElement("textarea");
+                textArea.value = url;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textArea);
+                showToast("URL Copied! Open VLC -> Media -> Open Network Stream.");
+            }
+        }
+
+        // --- Render Functions ---
+
+        function renderHero(match) {
+            if (!match) return;
+
+            heroContainer.innerHTML = `
+                <div class="hero" style="background-image: url('${match.src}');">
+                    <div class="hero-overlay"></div>
+                    <div class="hero-bottom-fade"></div>
+                    
+                    <div class="hero-content">
+                        <div class="hero-tag">
+                            ${match.isLive ? 'LIVE NOW' : 'FEATURED EVENT'}
+                        </div>
+                        <h1 class="hero-title">${match.match_name || match.event_name}</h1>
+                        <p class="hero-desc">
+                            <span style="color:#aaa">${match.event_category}</span> • ${match.broadcast_channel}<br>
+                            ${match.event_name}
+                        </p>
+                        
+                        <div class="hero-buttons">
+                            <button class="btn btn-play" onclick="copyAndNotify('${match.video_url || ''}')">
+                                <span>▶</span> ${match.isLive ? 'Copy VLC Link' : 'Notify Me'}
+                            </button>
+                            <button class="btn btn-info">
+                                <span>ℹ</span> More Info
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createCard(match) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            
+            const badgeHTML = match.isLive 
+                ? `<div class="card-badge">LIVE</div>` 
+                : ``;
+
+            card.innerHTML = `
+                <img src="${match.src}" alt="${match.event_name}" class="card-img" onerror="this.src='https://via.placeholder.com/300x169/222/555?text=No+Preview'">
+                ${badgeHTML}
+                <div class="card-content">
+                    <div class="card-title">${match.match_name || match.event_name}</div>
+                    <div class="card-meta">${match.broadcast_channel}</div>
+                </div>
+            `;
+
+            // Click action
+            card.addEventListener('click', () => {
+                if(match.isLive) {
+                    copyAndNotify(match.video_url);
+                } else {
+                    showToast("This event is upcoming.");
+                }
+            });
+
+            return card;
+        }
+
+        function renderRows(matches) {
+            mainContent.innerHTML = ''; // Clear existing
+
+            // 1. Group by Category
+            const categories = {};
+            matches.forEach(match => {
+                const cat = match.event_category || "Others";
+                if (!categories[cat]) categories[cat] = [];
+                categories[cat].push(match);
+            });
+
+            // 2. Sort Logic (Live matches to top of their lists)
+            Object.keys(categories).forEach(cat => {
+                categories[cat].sort((a, b) => b.isLive - a.isLive);
+            });
+
+            // 3. Create Row HTML
+            const priorityCats = ["Cricket", "Football", "Tennis", "WWE", "UFC"];
+            const allCats = Object.keys(categories);
+            const sortedCats = [
+                ...priorityCats.filter(c => allCats.includes(c)),
+                ...allCats.filter(c => !priorityCats.includes(c))
+            ];
+
+            sortedCats.forEach(cat => {
+                const catSection = document.createElement('div');
+                catSection.className = 'category-section';
+
+                const title = document.createElement('h2');
+                title.className = 'section-title';
+                title.textContent = cat;
+                
+                const rowContainer = document.createElement('div');
+                rowContainer.className = 'row-container';
+
+                categories[cat].forEach(match => {
+                    rowContainer.appendChild(createCard(match));
+                });
+
+                catSection.appendChild(title);
+                catSection.appendChild(rowContainer);
+                mainContent.appendChild(catSection);
+            });
+        }
+
+        // --- Main Logic ---
+        async function init() {
+            try {
+                const response = await fetch(DATA_URL);
+                const data = await response.json();
+
+                // Update Status
+                if (data["last update time"]) {
+                    statusEl.textContent = `Updated: ${data["last update time"]}`;
+                }
+
+                if (!data.matches || data.matches.length === 0) return;
+
+                const matches = data.matches;
+
+                // 1. Pick Hero (First Live Match, or First Match)
+                const heroMatch = matches.find(m => m.isLive) || matches[0];
+                renderHero(heroMatch);
+
+                // 2. Render Categorized Rows
+                renderRows(matches);
+
+            } catch (error) {
+                console.error(error);
+                statusEl.textContent = "Error loading content";
+                statusEl.style.color = "red";
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
